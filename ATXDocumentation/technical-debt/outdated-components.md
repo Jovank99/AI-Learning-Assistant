@@ -53,7 +53,7 @@ All versions are the **resolved** versions read from `package-lock.json` / compi
 
 | Package | Project | Resolved | Used? | Known issues | Target |
 |---------|---------|----------|-------|--------------|--------|
-| `axios` | frontend | 1.7.7 | No | 13+ HIGH, ~20 MEDIUM CVEs | Remove |
+| `axios` | frontend | 1.7.7 | No | 13 HIGH, 19 MEDIUM, 1 LOW CVEs | Remove |
 | `aws-amplify` | frontend | 6.6.0 | Yes (43 imports) | — | latest 6.x |
 | `@aws-amplify/ui-react` | frontend | 6.3.0 | CSS only | — | latest 6.x |
 | `@aws-sdk/client-bedrock-agent-runtime` | frontend | 3.649.0 | No | — | Remove |
@@ -86,14 +86,14 @@ All versions are the **resolved** versions read from `package-lock.json` / compi
 
 | Package | Image | Resolved | Used? | Known issues | Target |
 |---------|-------|----------|-------|--------------|--------|
-| `pillow` | sqsTrigger | 12.1.0 | No | 5 CRITICAL, ~40 HIGH CVEs | Remove |
+| `pillow` | sqsTrigger | 12.1.0 | No | 5 CRITICAL, 37 HIGH, 20 MEDIUM CVEs | Remove |
 | `pillow` | data_ingestion | unpinned | Indirect (PyMuPDF does not need it) | Resolves at build time | Pin ≥ 13.0.0 or remove |
 | `PyPDF2` | sqsTrigger | 3.0.1 | No | Deprecated; CVE-2023-36464 | Remove |
 | `numpy` | sqsTrigger | 1.26.4 | No | — | Remove |
 | `numpy` | text_generation | 2.4.2 | Indirect (pgvector) | — | — |
 | `sqlalchemy`, `psycopg[binary,pool]` | sqsTrigger | 2.0.46 / 3.3.2 | No | — | Remove |
 | `langchain-core` | text_generation | 1.2.9 | Yes | CVE-2026-44843, CVE-2026-34070 (HIGH), CVE-2026-40087 | ≥ 1.3.3 |
-| `aiohttp` | text_generation (transitive) | 3.13.3 | Transitive | ~15 HIGH | ≥ 3.14.4 |
+| `aiohttp` | text_generation (transitive) | 3.13.3 | Transitive | 12 HIGH | ≥ 3.14.4 |
 | `urllib3` | all | 2.6.3 | Transitive (botocore/requests) | 4 HIGH | ≥ 2.8.0 |
 | `psycopg2-binary` | all | 2.9.11 | Yes | `-binary` not recommended for production | `psycopg` 3 only |
 | `PyMuPDF` | text_generation, data_ingestion | 1.26.7 / unpinned | data_ingestion only (unused in text_generation) | AGPL licence — review | — |

@@ -34,7 +34,7 @@
 | **Publish/Subscribe** | AppSync `@aws_subscribe(mutations: ["sendNotification"])` | `schema.graphql:2-3` |
 | **Presigned URL (Valet Key)** | Upload/download without proxying bytes | `generatePreSignedURL.py`, `getFilesFunction.py`, `getChatLogsFunction.py` |
 | **Context Provider** | `UserContext`, `NotificationContext` | `App.jsx:25`, `NotificationContext.jsx` |
-| **Logical-ID Override (contract binding)** | `node.defaultChild.overrideLogicalId(...)` to match OpenAPI `Fn::Sub` | `api-gateway-stack.ts` (12 sites) |
+| **Logical-ID Override (contract binding)** | `node.defaultChild.overrideLogicalId(...)` to match OpenAPI `Fn::Sub` | `api-gateway-stack.ts` (17 sites) |
 
 ## Anti-Patterns Identified
 

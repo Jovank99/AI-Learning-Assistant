@@ -78,11 +78,11 @@ Resolved versions were read from lockfiles / compiled requirements and checked a
 
 | # | Severity | Package | Resolved | Known Issues | Safe Target (min) |
 |---|----------|---------|----------|--------------|-------------------|
-| D1 | 🟠 Medium | `pillow` (sqsTrigger, data_ingestion) | 12.1.0 | 5 CRITICAL + many HIGH (heap overflows) | ≥ 13.0.0 — or remove (unused in sqsTrigger) |
-| D2 | 🟠 Medium | `axios` (frontend) | 1.7.7 | 13+ HIGH (SSRF, prototype pollution, DoS) | ≥ 1.20.0 — or remove (not imported) |
+| D1 | 🟠 Medium | `pillow` (sqsTrigger, data_ingestion) | 12.1.0 | 5 CRITICAL + 37 HIGH (heap overflows) | ≥ 13.0.0 — or remove (unused in sqsTrigger) |
+| D2 | 🟠 Medium | `axios` (frontend) | 1.7.7 | 13 HIGH (SSRF, prototype pollution, DoS) | ≥ 1.20.0 — or remove (not imported) |
 | D3 | 🟠 Medium | `aws-cdk-lib` | 2.236.0 | CVE-2026-11417, CVE-2026-13760 (HIGH), GHSA-464c-974j-9xm6 | ≥ 2.260.0 |
 | D4 | 🟠 Medium | `langchain-core` (text_generation) | 1.2.9 | CVE-2026-44843, CVE-2026-34070 (HIGH) | ≥ 1.3.3 |
-| D5 | 🟠 Medium | `aiohttp` (text_generation, transitive) | 3.13.3 | Many HIGH (DoS, smuggling) | ≥ 3.14.4 |
+| D5 | 🟠 Medium | `aiohttp` (text_generation, transitive) | 3.13.3 | 12 HIGH (DoS, smuggling) | ≥ 3.14.4 |
 | D6 | 🟠 Medium | `urllib3` (all Python images) | 2.6.3 | CVE-2026-97687, CVE-2026-44432 (HIGH) | ≥ 2.8.0 |
 | D7 | 🟠 Medium | `data_ingestion/requirements.txt` — **unpinned** | n/a | Non-reproducible builds; CVE status unknowable | Adopt `requirements.in` + pinned `requirements.txt` like the other images |
 | D8 | 🟠 Medium | Prebuilt layer zips (`aws-jwt-verify.zip`, `postgres.zip`, `psycopg2.zip`, `node-pg-migrate.zip`) | Unknown | Opaque binaries committed to git; no SBOM | Build layers from pinned manifests in CI |
@@ -104,7 +104,7 @@ Full inventory: [technical-debt/outdated-components.md](technical-debt/outdated-
 | S3 | 🔴 High | Missing resource ownership checks (IDOR, CWE-639) on `course_id`, `module_id`, `session_id` | `studentFunction.js` (`get_messages`, `update_session_name`), `instructorFunction.js` (all course-scoped routes), `deleteLastMessage.py`, `text_generation/src/main.py`, `getChatLogsFunction.py`, `generatePreSignedURL.py`, `deleteFile.py`, `deleteModule.py` | Any instructor can edit any course; any student can read/alter other sessions by ID |
 | S4 | 🔴 High | Database TLS disabled end-to-end | `cdk/lib/database-stack.ts:64,148,155,165`, `cdk/lambda/lib/lib.js:21`, `adminFunction/libadmin.js` | Credentials and student data in cleartext inside the VPC |
 | S5 | 🟠 Medium | Lambda authorizer response object is module-level and mutated (`Statement.push`) | `studentAuthorizerFunction.js:62` (same in admin/instructor) | Policy grows across warm invocations; wildcard resource `apiId/stage*` |
-| S6 | 🟠 Medium | Access codes generated with `Math.random()` | `instructorFunction.js:74` | Predictable course enrolment codes |
+| S6 | 🟠 Medium | Access codes generated with `Math.random()` | `instructorFunction.js:74`, `frontend/src/pages/admin/AdminCreateCourse.jsx:29` | Predictable course enrolment codes |
 | S7 | 🟠 Medium | Data ingestion uses the **RDS master** credential | `cdk/lib/api-gateway-stack.ts:1157` | Violates least privilege |
 | S8 | 🟠 Medium | API Gateway `dataTraceEnabled: true`; authorizer logs full event (token) | `api-gateway-stack.ts:257`, `studentAuthorizerFunction.js:45` | PII/token leakage into CloudWatch |
 | S9 | 🟠 Medium | Runtime bugs in admin routes | `adminFunction.js:311` (`return;` → no response), `:324` (`.rollback()` not a postgres.js API), `:384` (`sqlConnection` undefined) | 502/500 errors on error paths |
@@ -115,7 +115,7 @@ Full inventory: [technical-debt/outdated-components.md](technical-debt/outdated-
 | A3 | 🟡 Low | Full-module re-index on every S3 event (re-download, re-OCR, re-embed all files) | `documents.py:240-297` | Cost and latency grow with module size |
 | A4 | 🟡 Low | DynamoDB history table created at runtime, unprefixed global name | `chat.py:52`, `api-gateway-stack.ts:910` | Not in IaC; collisions across stacks |
 | A5 | 🟡 Low | N+1 queries in `GET /instructor/student_modules_messages` | `instructorFunction.js:1137` | Slow for active students |
-| A6 | 🟡 Low | Dead code: `getPresignedURL.py`, `initializer.py`, `handleAuth.js`/`useAuth.js`/`getSignedRequest.js`/`sigV4Client.js`, `GET /session/messages` route, `layers/download_text_gen_dependencies.py` | various | Confusion; inflated attack surface |
+| A6 | 🟡 Low | Dead code: `getPresignedURL.py`, `initializer.py`, `handleAuth.js`/`useAuth.js`/`getSignedRequest.js`/`sigV4Client.js`, `frontend/src/pages/instructor/CourseDetails.jsx`, `GET /session/messages` route, `layers/download_text_gen_dependencies.py` | various | Confusion; inflated attack surface |
 | A7 | 🟡 Low | OpenAPI `params-only` validator keys are malformed (`validateRequestParameters": true`) | `cdk/OpenAPI_Swagger_Definition.yaml:18-20` | Request validation silently disabled |
 | A8 | 🟡 Low | No automated tests | `cdk/test/cdk.test.ts` (empty body) | Regressions undetected |
 | A9 | 🟡 Low | S3 CORS `allowedOrigins: ["*"]` on all three buckets; CloudWatch RDS logs retention `INFINITE` | `api-gateway-stack.ts:80,1091,1581`; `database-stack.ts:97` | Over-permissive; unbounded log cost |

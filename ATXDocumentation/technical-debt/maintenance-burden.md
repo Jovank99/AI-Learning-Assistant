@@ -20,7 +20,7 @@
 |------|----------|---------------------------------|
 | Router Lambdas | Low | 1,273 + 1,050 + 536 lines; 40+ routes sharing one handler; no unit seams |
 | Python helper duplication | Low | Same 40-line secret/DB boilerplate in 8 files |
-| OpenAPI ⇄ CDK logical IDs | Low | 12 `overrideLogicalId` calls must match YAML `Fn::Sub` names |
+| OpenAPI ⇄ CDK logical IDs | Low | 17 `overrideLogicalId` calls must match YAML `Fn::Sub` names |
 | Ingestion re-index | Low | Cost grows with module size × upload frequency |
 | Dual data stores | Low | DynamoDB ⇄ RDS messages; Cognito ⇄ RDS roles |
 | Error-path defects | Medium | Silent failures and wrong status codes |
@@ -81,7 +81,7 @@ Each case repeats: query-param presence check → user lookup by email → enrol
 - Large page components (`Login.jsx` 946, `StudentChat.jsx` 746, `InstructorEditCourse.jsx` 597, `InstructorHomepage.jsx` 527 lines) mix data fetching, state, and rendering.
 - Every page re-implements `fetchAuthSession()` + `fetch(...)` + error toast; no API client or React Query/SWR.
 - `titleCase` helper duplicated in several pages.
-- Orphaned modules: `functions/useAuth.js`, `handleAuth.js`, `getSignedRequest.js`, `sigV4Client.js`.
+- Orphaned modules: `functions/useAuth.js`, `handleAuth.js`, `getSignedRequest.js`, `sigV4Client.js`, `pages/instructor/CourseDetails.jsx`.
 - `VITE_API_KEY` is referenced but never provided by `AmplifyStack`.
 - `vite.config.js` defines `global: {}` shim solely for legacy libraries.
 
