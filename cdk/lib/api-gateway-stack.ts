@@ -919,7 +919,7 @@ export class ApiGatewayStack extends cdk.Stack {
     // Solves the chicken-and-egg problem: waits for ECR images to exist
     // (auto-triggering CodeBuild if needed) before creating Docker Lambdas.
     const ecrWaiterFunction = new lambda.Function(this, `${id}-EcrImageWaiterFunc`, {
-      runtime: lambda.Runtime.NODEJS_22_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       code: lambda.Code.fromAsset("lambda/ecrImageWaiter"),
       handler: "index.handler",
       timeout: cdk.Duration.minutes(15),
